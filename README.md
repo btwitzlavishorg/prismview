@@ -3,7 +3,7 @@
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
 [![Platform: Linux x86_64](https://img.shields.io/badge/platform-Linux%20x86__64-blue.svg)](https://github.com/btwitzlavishorg/prismview/releases/tag/v1.0.0)
 
-[Repository](https://github.com/btwitzlavishorg/prismview) · [Releases](https://github.com/btwitzlavishorg/prismview/releases/tag/v1.0.0) · [Website](https://btwitzlavishorg.github.io/prismview/)
+[Repository](https://github.com/btwitzlavishorg/prismview) · [Releases](https://github.com/btwitzlavishorg/prismview/releases/tag/v1.0.0) · [Website](https://btwitzlavishorg.github.io/prismview/) · [Web App](https://btwitzlavishorg.github.io/prismview/app/)
 
 ![PrismView screenshot](docs/assets/prismview-screenshot.png)
 
@@ -26,6 +26,7 @@ PrismView is a modern, self-contained Linux image viewer built with Python 3.10,
 - **Clipboard**: `Ctrl+C` copies the current image, or selected text when a text field has focus.
 - **Drag & drop** on the window or canvas (files and folders), plus **context menu** actions.
 - **Linux integration**: `.desktop` entry, MIME XML for modern/extra types, scalable SVG + 256 px PNG icons, AppStream metadata, user install/uninstall scripts, self-contained `.deb`, and portable AppImage. Runtime scripts resolve space/special-character paths and `file://` URIs.
+- **Browser Web App (PWA)**: hosted at [btwitzlavishorg.github.io/prismview/app](https://btwitzlavishorg.github.io/prismview/app/). Pure client-side viewer with open files/folders, drag & drop, a bundled demo gallery, zoom/pan, fit/100%, rotate/flip, PNG export, search/sort, filmstrip, info panel, slideshow, fullscreen, and keyboard shortcuts. Installable with an offline app shell via service worker; files never leave the browser.
 - **HiDPI-friendly** Qt 6 UI (`PassThrough` scale-factor rounding) with Fusion style, dark and light palettes + stylesheets.
 
 ## Installation
@@ -41,6 +42,8 @@ Prebuilt x86_64 artifacts are hosted on the [v1.0.0 GitHub release](https://gith
 | User uninstall | `bash packaging/linux/uninstall-user.sh` |
 
 The `.deb` installs a self-contained runtime under `/opt/prismview`, `/usr/bin/prismview`, the desktop entry, icons, AppStream metadata, and MIME package. The user script symlinks `~/.local/bin/prismview` to the checkout's launcher, which uses `.venv` when present (development install) or a bundled runtime layout (`build/runtime`). Build artifacts can also be recreated locally with the packaging commands below.
+
+**Web App (PWA):** open [https://btwitzlavishorg.github.io/prismview/app/](https://btwitzlavishorg.github.io/prismview/app/) in a modern browser. It runs entirely on your device, includes a cached offline app shell and demo gallery, and can be installed as a standalone app where the browser supports PWA install prompts. Decoding uses the browser's native codecs — JPEG, PNG/APNG, GIF, WebP, SVG, BMP, ICO, AVIF (and HEIC where the browser supports it). For RAW, JPEG XL, EXR, PSD, XCF, EXIF/ICC handling, editing, comparison, and batch conversion, use the desktop packages.
 
 **Flatpak:** optional and not provided. The build host has no `flatpak-builder`; only `.deb` and AppImage packages were built and smoke-tested.
 
@@ -124,12 +127,13 @@ cd prismview
 QT_QPA_PLATFORM=offscreen .venv/bin/python -m pytest -q
 ```
 
-Current verified result: **95 passed** (no failures, no warnings) in ~11–13 s. The suite covers:
+Current verified result: **98 passed** (no failures, no warnings) in ~11–13 s. The suite covers:
 
 - `tests/test_decoders.py` — every supported format family, real GIMP RLE XCF fixture, real Kodak RAW fixture (full + embedded thumbnail), EXIF orientation 1–8 pixel-exact, next-gen orientation, 16-bit grayscale PNG/TIFF, CMYK JPEG/TIFF, ICC matrix transform vs. LittleCMS, animated durations, native HDR flat/legacy-RLE/new-RLE/axis/corrupt handling, SVG target sizing, truncated/corrupt/empty/unsupported errors.
 - `tests/test_pipeline_and_perf.py` — CLI/`file://` URI parsing, launcher `--version`/`--help`/URI startup smoke, directory scanning of 2,000 files and all sort fields, LRU cache eviction/reorder/mtime keys, disk thumbnail cache round-trip and invalidation, transforms accuracy, all export formats, batch convert, settings persistence/recent/favorites, large 5000×3500 decode + thumbnail timing.
 - `tests/test_ui.py` and `tests/test_ui_extended.py` — main-window navigation, fullscreen chrome/prefs round-trip, drag/drop, search focus and shortcut isolation, sort persistence, favorites/recent escaping, clipboard image vs. text, Save As, error display/recovery, edit dialog preview scaling/lazy result, info panel rows/filter, async compare stale discard/error/close, batch busy guard/thread cleanup/progress, canvas animation/background/context menu, filmstrip lazy thumbnails and selection.
 - `tests/test_packaging.py` — shell syntax checks, desktop entry + `desktop-file-validate`, MIME XML parsing, icon, user install/uninstall scripts in an isolated `HOME`, vendored XCB cursor files, `.deb` metadata/contents checks, and AppImage header/executable/size checks when artifacts exist.
+- `tests/test_website.py` — website HTML local references, emoji-free scan, valid PWA manifest with 192/512/maskable PNG icons, web app/service-worker shell assets, and `node --check` JS syntax when Node is available.
 
 Test fixtures are generated under pytest's temporary directory, except `tests/data/RAW_KODAK_DC50_KDC.kdc` (real camera RAW) and `tests/data/xcf_rle_layers.xcf` (real GIMP 2.10 RLE two-layer XCF).
 
@@ -171,6 +175,7 @@ bash packaging/appimage/build-appimage.sh  # build dist/PrismView-x86_64.AppImag
 - **Slideshow interval** is read from settings (`slideshow_interval_ms`, default 3000 ms); there is no dedicated preferences dialog for changing it.
 - **Flatpak** is not built or shipped (optional).
 - **HiDPI**: scale-factor rounding is set to `PassThrough`; tests run offscreen at scale 1. Real multi-monitor mixed-DPI setups were not available for automated verification.
+- **Web App format scope:** the browser app is limited to browser-native codecs and basic viewing/transform/export features. It does not provide RAW, JPEG XL, EXR, PSD, XCF, EXIF/ICC handling, editing, comparison, or batch conversion, and PWA installation depends on browser support (Chromium-based browsers on HTTPS).
 
 ## License / attribution
 

@@ -327,11 +327,29 @@ Not implemented or built. `flatpak-builder` is not installed on the build host; 
 
 ## 9. Verification evidence
 
-- **Test run:** `QT_QPA_PLATFORM=offscreen .venv/bin/python -m pytest -q` → **95 passed, 0 warnings** (~11–13 s).
+- **Test run:** `QT_QPA_PLATFORM=offscreen .venv/bin/python -m pytest -q` → **98 passed, 0 warnings** (~11–13 s).
 - **Decoders exercised with real files:** every format family in the matrix, including generated AVIF/HEIC/JXL/EXR/HDR/PSD/XCF fixtures, a real GIMP 2.10 two-layer RLE XCF (`tests/data/xcf_rle_layers.xcf`), and a real Kodak DC50 RAW (`tests/data/RAW_KODAK_DC50_KDC.kdc`) for both full sensor decode and embedded preview. A separate real-world DNG (`LC.dng`) was used to verify the explicit preview-fallback warning path (`PARTIAL`).
 - **Accuracy checks:** JPEG EXIF orientations 1–8 pixel-exact vs. Pillow `exif_transpose`; ICC AdobeRGB/SMPTE-C max diff ≤1 vs. LittleCMS; 16-bit grayscale values; CMYK round-trip colors; HDR RGBE float reconstruction vs. formula; SVG sizing.
 - **Robustness checks:** corrupt/empty/unsupported/truncated across PNG/JPEG/WebP/HEIF/AVIF/JXL/EXR/PSD/XCF/GIF and malformed SVG/SVGZ/HDR; invalid RAW; XCF blend-mode warning via header patch; batch busy-state and per-file failure handling; stale compare worker results ignored.
 - **Packaging checks:** shell syntax (`bash -n`), `desktop-file-validate`, MIME XML parse, isolated-HOME install/uninstall, `.deb` info/contents, AppImage ELF header/size/executable, and runtime/package launch smoke tests (`--version`, `--help`, offscreen GUI startup, URI argument).
+- **Website, Web App, and PWA checks:** `tests/test_website.py` validates local references, emoji-free site files, PWA manifest fields/icons, service-worker shell assets, and JS syntax. A headless Chromium (Playwright) smoke run loaded the landing page and `/app/`, loaded the demo gallery, verified navigation, zoom/fit/100%, rotation/flip, PNG export download, search, sort, filmstrip toggle, file-input open, explicit decode-error UI, service-worker offline reload and offline demo gallery, and desktop/mobile layouts.
 - **Measured smoke performance:** see §5.4.
 
 For per-format evidence and known gaps, see [FORMAT_COMPATIBILITY.md](FORMAT_COMPATIBILITY.md). For feature status, see [FEATURE_MATRIX.md](FEATURE_MATRIX.md).
+
+---
+
+## 10. Website and browser Web App (`docs/`)
+
+The GitHub Pages site is a static, dependency-free presentation and web-app host; it has no build step.
+
+- `docs/index.html` — landing page with responsive dark palette and bright cyan/blue/violet/magenta/lime accents, inline SVG icons (no emoji), screenshots, format table, desktop install commands, docs links, and PWA install prompt handling. Registers `docs/sw.js`.
+- `docs/app/` — PrismView Web, a self-contained browser image viewer:
+  - `index.html` defines the app shell (toolbar, canvas, inspector, filmstrip, status bar, SVG symbol sprite, hidden file/folder inputs).
+  - `style.css` implements the dark app layout with checkerboard canvas, bright accent states, responsive inspector overlay/drawer under 860 px, and compact toolbar under 1120 px.
+  - `app.js` handles local file/folder selection, recursive drag-and-drop directory traversal, a fetched/cached demo set, object-URL lifecycle, browser image decode with stale-load tokens, CSS-transform zoom/pan/rotate/flip, cursor-anchored wheel zoom, fit/100%, PNG export via canvas, search/sort, filmstrip selection, info rows, slideshow, fullscreen, keyboard shortcuts, and explicit decode-error UI. Files never leave the browser; there is no upload endpoint or external JS dependency.
+- `docs/manifest.webmanifest` — installable PWA metadata (`start_url: ./app/`, `scope: ./`, `display: standalone`, 192/512 icons plus maskable 512 icon).
+- `docs/sw.js` — service worker that precaches the landing page, web-app shell, icons/screenshots, and demo images; uses network-first navigation with cached app-shell fallback and cache-first static assets for offline use.
+- `docs/samples/` — bundled demo images (generated landscape/scene fixtures) used by the "Try demo images" action and cached by the service worker.
+
+The Web App is intentionally scoped to browser-native decoders (JPEG, PNG/APNG, GIF, WebP, SVG, BMP, ICO, AVIF, and HEIC only where the browser supports it). It does not attempt to replace the desktop decoder pipeline; unsupported files show a clear error panel with a link to the desktop download section.

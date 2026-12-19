@@ -105,7 +105,18 @@ Status labels:
 | Multi-monitor / mixed-DPI | **Not verified** | Qt high-DPI `PassThrough` rounding and offscreen tests run at scale 1; no physical multi-monitor/mixed-DPI hardware test |
 | Real display-server GUI (X11/Wayland) automation | **Not verified** | GUI tests run with `QT_QPA_PLATFORM=offscreen`; launcher/package startup smoke uses offscreen platform |
 
-## 6. Documentation deliverables
+## 6. Website, Web App & PWA
+
+| Feature | Status | Evidence / notes |
+|---|---|---|
+| GitHub Pages landing page (`docs/index.html`) | Implemented & tested | Dark palette with bright cyan/blue/violet/magenta/lime accents; inline SVG icons; no emoji; responsive desktop/mobile layouts checked in Chromium |
+| PrismView Web (`docs/app/`) | Implemented & tested | Client-side browser viewer: open files/folders, drag & drop, demo gallery, zoom/pan/fit/100%, rotate/flip, PNG export, search/sort, filmstrip, info panel, slideshow, fullscreen, keyboard shortcuts |
+| PWA manifest, icons, and service worker | Implemented & tested | Manifest with 192/512 + maskable icons, `standalone` display, cached app shell; service-worker offline reload and offline demo gallery verified in Chromium; install prompt wired when supported |
+| Web App format scope | **Browser-limited by design** | Uses native browser decoders: JPEG, PNG/APNG, GIF, WebP, SVG, BMP, ICO, AVIF (HEIC only where supported). RAW, JPEG XL, EXR, PSD, XCF, EXIF/ICC pipeline, editing, compare, and batch require the desktop app; unsupported files show explicit error UI |
+| Local-only privacy / no uploads | Implemented & tested | Files are read via object URLs entirely in the page; no upload endpoint or external script dependencies |
+| Emoji-free website | Implemented & tested | `tests/test_website.py` scans landing/app HTML, CSS, JS, manifest, and service worker for emoji/decorative symbol ranges; inline SVG icons only |
+
+## 7. Documentation deliverables
 
 | Document | Status |
 |---|---|
@@ -113,8 +124,9 @@ Status labels:
 | `docs/ARCHITECTURE.md` — reverse-engineering observations, module map, pipelines, threading/cache, UI, packaging, evidence | Present |
 | `docs/FORMAT_COMPATIBILITY.md` — per-format backend/tier/evidence/limitations and export/error matrices | Present |
 | `docs/FEATURE_MATRIX.md` — this file | Present |
+| Website / web app assets (`docs/index.html`, `docs/app/*`, `docs/manifest.webmanifest`, `docs/sw.js`, `docs/samples/`, `docs/assets/`) | Present; PWA/offline/web-app behavior verified in headless Chromium |
 
-## 7. Known gaps summary
+## 8. Known gaps summary
 
 1. XCF is explicitly **PARTIAL** (8-bit, Normal blend only, masks ignored, no groups; warnings emitted).
 2. PSD layers are flattened; PSB and multi-layer real files lack dedicated automated fixtures.
@@ -125,3 +137,4 @@ Status labels:
 7. SVG is rasterized up to 2048 px with no scripting/animation.
 8. Mouse-wheel event dispatch and physical pan gestures are not directly simulated; underlying zoom/scroll logic is tested.
 9. No Flatpak package; no physical multi-monitor/HiDPI or real X11/Wayland GUI automation.
+10. The browser Web App depends on browser-native image codecs and lacks RAW, JPEG XL, EXR, PSD, XCF, EXIF/ICC handling, editing, comparison, and batch conversion; PWA installation depends on browser support.

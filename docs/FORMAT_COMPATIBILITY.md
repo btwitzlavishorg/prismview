@@ -1,6 +1,6 @@
 # PrismView — Format Compatibility Report
 
-**Evidence basis:** the automated suite (`QT_QPA_PLATFORM=offscreen .venv/bin/python -m pytest -q` → **95 passed**) on Zorin OS 17.3 (Ubuntu 22.04 base), x86_64, plus the explicitly noted manual probes. Formats are only listed as supported when a real file was decoded; gaps and untested variants are called out rather than hidden.
+**Evidence basis:** the automated suite (`QT_QPA_PLATFORM=offscreen .venv/bin/python -m pytest -q` → **98 passed**) on Zorin OS 17.3 (Ubuntu 22.04 base), x86_64, plus the explicitly noted manual probes. Formats are only listed as supported when a real file was decoded; gaps and untested variants are called out rather than hidden.
 
 **Support tiers** (stored in `ImageMetadata.support_tier` and shown in the info panel):
 
@@ -9,6 +9,8 @@
 - **OPTIONAL** — reported for formats whose backend library is absent; decode raises `DecodeError` with `missing_dependency` rather than guessing.
 
 `thumbnail_hint=True` is the filmstrip/prefetch path: JPEG uses DCT draft scaling, HEIF tries the embedded thumbnail, RAW uses LibRaw's embedded preview, SVG renders at 512 px, and results are capped at 512 px long side.
+
+**Web App note:** the hosted browser app (`docs/app/`) uses the browser's own image decoders, not the desktop pipeline in this report. It supports the browser-decodable subset — JPEG, PNG/APNG, GIF, WebP, SVG, BMP, ICO and AVIF (HEIC where the browser supports it) — and shows an explicit decode-error panel for anything the browser cannot decode. It does not claim desktop-level format, EXIF/ICC, or layered-format coverage.
 
 ---
 
