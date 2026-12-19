@@ -1,0 +1,365 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>PrismView — Universal Linux Image Viewer</title>
+  <meta name="description" content="PrismView is a modern, high-performance Linux image viewer with broad format support, EXIF orientation, ICC color, editing, comparison, and batch conversion.">
+  <meta property="og:title" content="PrismView — Universal Linux Image Viewer">
+  <meta property="og:description" content="Fast, canvas-first Linux image viewer with JPEG, PNG, WebP, GIF, SVG, AVIF, HEIC, JPEG XL, RAW, EXR, HDR, PSD, XCF and more.">
+  <meta property="og:type" content="website">
+  <meta property="og:image" content="assets/prismview-screenshot.png">
+  <link rel="icon" type="image/svg+xml" href="assets/prismview.svg">
+  <style>
+    :root {
+      --bg: #070b16;
+      --panel: rgba(15, 23, 42, 0.78);
+      --panel-solid: #0f172a;
+      --border: rgba(148, 163, 184, 0.18);
+      --text: #e2e8f0;
+      --muted: #94a3b8;
+      --accent: #38bdf8;
+      --accent-2: #818cf8;
+      --accent-3: #f472b6;
+      --gradient: linear-gradient(120deg, #38bdf8 0%, #818cf8 48%, #f472b6 100%);
+      --radius: 18px;
+      --max: 1160px;
+    }
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      color: var(--text);
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      line-height: 1.6;
+      background:
+        radial-gradient(900px 500px at 78% -8%, rgba(56, 189, 248, 0.18), transparent 62%),
+        radial-gradient(760px 440px at 8% 12%, rgba(129, 140, 248, 0.16), transparent 60%),
+        radial-gradient(700px 420px at 62% 100%, rgba(244, 114, 182, 0.10), transparent 65%),
+        var(--bg);
+      -webkit-font-smoothing: antialiased;
+    }
+    a { color: var(--accent); text-decoration: none; }
+    a:hover { text-decoration: underline; }
+    .wrap { max-width: var(--max); margin: 0 auto; padding: 0 24px; }
+
+    header.nav {
+      position: sticky; top: 0; z-index: 20;
+      backdrop-filter: blur(14px);
+      background: rgba(7, 11, 22, 0.72);
+      border-bottom: 1px solid var(--border);
+    }
+    .nav-inner { display: flex; align-items: center; justify-content: space-between; gap: 18px; padding: 12px 24px; max-width: var(--max); margin: 0 auto; }
+    .brand { display: flex; align-items: center; gap: 10px; color: var(--text); font-weight: 750; letter-spacing: -0.02em; font-size: 1.08rem; }
+    .brand:hover { text-decoration: none; }
+    .brand img { width: 30px; height: 30px; border-radius: 8px; }
+    .nav-links { display: flex; align-items: center; gap: 20px; font-size: 0.92rem; }
+    .nav-links a { color: var(--muted); }
+    .nav-links a:hover { color: var(--text); text-decoration: none; }
+    @media (max-width: 720px) { .nav-links { display: none; } }
+
+    .hero { padding: 74px 0 36px; text-align: center; }
+    .eyebrow {
+      display: inline-flex; align-items: center; gap: 8px;
+      padding: 6px 13px; border-radius: 999px;
+      border: 1px solid var(--border);
+      background: rgba(148, 163, 184, 0.08);
+      color: #cbd5e1; font-size: 0.82rem; font-weight: 600; letter-spacing: 0.02em;
+    }
+    .dot { width: 7px; height: 7px; border-radius: 50%; background: var(--accent); box-shadow: 0 0 12px var(--accent); }
+    h1 {
+      margin: 24px auto 14px;
+      max-width: 900px;
+      font-size: clamp(2.35rem, 6vw, 4.35rem);
+      line-height: 1.06;
+      letter-spacing: -0.045em;
+      font-weight: 820;
+    }
+    h1 .gradient { background: var(--gradient); -webkit-background-clip: text; background-clip: text; color: transparent; }
+    .lead { max-width: 760px; margin: 0 auto; color: var(--muted); font-size: clamp(1.04rem, 2vw, 1.2rem); }
+    .cta-row { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; margin: 30px 0 12px; }
+    .btn {
+      display: inline-flex; align-items: center; gap: 9px;
+      padding: 11px 20px; border-radius: 11px;
+      font-weight: 700; font-size: 0.95rem; letter-spacing: -0.01em;
+      border: 1px solid var(--border);
+      transition: transform 0.16s ease, box-shadow 0.16s ease, background 0.16s ease;
+    }
+    .btn:hover { text-decoration: none; transform: translateY(-1px); }
+    .btn-primary { color: #07101f; background: var(--gradient); border-color: transparent; box-shadow: 0 10px 28px rgba(56, 189, 248, 0.24); }
+    .btn-primary:hover { box-shadow: 0 14px 34px rgba(56, 189, 248, 0.34); }
+    .btn-ghost { color: var(--text); background: rgba(148, 163, 184, 0.08); }
+    .btn-ghost:hover { background: rgba(148, 163, 184, 0.15); }
+    .meta-row { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px 18px; color: #7c8aa1; font-size: 0.86rem; margin-top: 16px; }
+    .meta-row span { display: inline-flex; align-items: center; gap: 6px; }
+
+    .shot {
+      margin: 38px auto 0; max-width: 1080px;
+      padding: 10px;
+      background: linear-gradient(180deg, rgba(148, 163, 184, 0.20), rgba(15, 23, 42, 0.35));
+      border: 1px solid var(--border);
+      border-radius: 22px;
+      box-shadow: 0 30px 90px rgba(2, 6, 23, 0.72), 0 0 0 1px rgba(56, 189, 248, 0.05) inset;
+    }
+    .shot-inner { overflow: hidden; border-radius: 14px; border: 1px solid rgba(148, 163, 184, 0.15); background: #0b1220; }
+    .shot img { display: block; width: 100%; height: auto; }
+    .shot figcaption { padding: 10px 6px 2px; color: #7c8aa1; font-size: 0.82rem; text-align: center; }
+
+    section { padding: 72px 0 8px; }
+    .section-head { max-width: 720px; margin-bottom: 30px; }
+    .section-head h2 { margin: 0 0 10px; font-size: clamp(1.65rem, 3.4vw, 2.35rem); letter-spacing: -0.035em; line-height: 1.15; }
+    .section-head p { margin: 0; color: var(--muted); }
+    .kicker { color: var(--accent); font-size: 0.78rem; font-weight: 750; letter-spacing: 0.14em; text-transform: uppercase; margin-bottom: 8px; }
+
+    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 14px; }
+    .card {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 20px 20px 18px;
+      transition: border-color 0.16s ease, transform 0.16s ease;
+    }
+    .card:hover { border-color: rgba(56, 189, 248, 0.35); transform: translateY(-2px); }
+    .card .icon {
+      width: 38px; height: 38px; display: grid; place-items: center;
+      border-radius: 10px; margin-bottom: 13px;
+      background: rgba(56, 189, 248, 0.11);
+      border: 1px solid rgba(56, 189, 248, 0.22);
+      font-size: 1.12rem;
+    }
+    .card h3 { margin: 0 0 6px; font-size: 1.02rem; letter-spacing: -0.015em; }
+    .card p { margin: 0; color: var(--muted); font-size: 0.92rem; }
+
+    .format-groups { display: grid; grid-template-columns: repeat(auto-fit, minmax(255px, 1fr)); gap: 14px; }
+    .format-card { background: var(--panel); border: 1px solid var(--border); border-radius: var(--radius); padding: 18px 20px; }
+    .format-card h3 { margin: 0 0 12px; font-size: 0.95rem; color: #e2e8f0; display: flex; align-items: center; gap: 8px; }
+    .pill { display: inline-block; padding: 3px 9px; border-radius: 7px; background: rgba(148, 163, 184, 0.10); border: 1px solid rgba(148, 163, 184, 0.16); font-size: 0.8rem; color: #cbd5e1; margin: 0 4px 6px 0; font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
+    .pill.full { border-color: rgba(52, 211, 153, 0.24); background: rgba(52, 211, 153, 0.08); color: #a7f3d0; }
+    .pill.partial { border-color: rgba(251, 191, 36, 0.24); background: rgba(251, 191, 36, 0.08); color: #fde68a; }
+
+    .install-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 14px; }
+    .install-card { background: var(--panel); border: 1px solid var(--border); border-radius: var(--radius); padding: 20px; }
+    .install-card h3 { margin: 0 0 4px; font-size: 1.02rem; }
+    .install-card p { margin: 0 0 14px; color: var(--muted); font-size: 0.9rem; }
+    pre {
+      margin: 0; padding: 13px 14px; border-radius: 11px;
+      background: #060a13; border: 1px solid rgba(148, 163, 184, 0.14);
+      color: #bae6fd; overflow-x: auto;
+      font-size: 0.82rem; line-height: 1.55;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    }
+    .install-card .btn { margin-top: 14px; }
+
+    .links-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 14px; }
+    .link-card { display: block; background: var(--panel); border: 1px solid var(--border); border-radius: var(--radius); padding: 20px; color: var(--text); transition: border-color 0.16s ease, transform 0.16s ease; }
+    .link-card:hover { text-decoration: none; border-color: rgba(129, 140, 248, 0.45); transform: translateY(-2px); }
+    .link-card h3 { margin: 0 0 6px; font-size: 1rem; }
+    .link-card p { margin: 0; color: var(--muted); font-size: 0.9rem; }
+    .link-card .arrow { color: var(--accent); font-weight: 700; }
+
+    footer { margin-top: 80px; border-top: 1px solid var(--border); padding: 28px 0 40px; color: #708096; font-size: 0.87rem; }
+    .footer-inner { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 14px; align-items: center; }
+    footer a { color: #a5b4cc; }
+  </style>
+</head>
+<body>
+  <header class="nav">
+    <div class="nav-inner">
+      <a class="brand" href="./">
+        <img src="assets/prismview.svg" alt="">
+        PrismView
+      </a>
+      <nav class="nav-links" aria-label="Primary">
+        <a href="#features">Features</a>
+        <a href="#formats">Formats</a>
+        <a href="#install">Install</a>
+        <a href="#docs">Docs</a>
+        <a href="https://github.com/btwitzlavishorg/prismview">GitHub</a>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <div class="wrap">
+      <section class="hero" style="padding-top: 74px;">
+        <span class="eyebrow"><span class="dot"></span> v1.0.0 · Linux x86_64 · MIT License</span>
+        <h1>Every image.<br><span class="gradient">One fast canvas.</span></h1>
+        <p class="lead">PrismView is a modern, self-contained Linux image viewer with verified real-format support, async decoding, EXIF &amp; ICC correctness, editing, comparison, and batch conversion.</p>
+        <div class="cta-row">
+          <a class="btn btn-primary" href="https://github.com/btwitzlavishorg/prismview/releases/download/v1.0.0/prismview_1.0.0_amd64.deb">
+            ↓ Download .deb
+          </a>
+          <a class="btn btn-primary" href="https://github.com/btwitzlavishorg/prismview/releases/download/v1.0.0/PrismView-x86_64.AppImage">
+            ↓ Download AppImage
+          </a>
+          <a class="btn btn-ghost" href="https://github.com/btwitzlavishorg/prismview">View source on GitHub</a>
+        </div>
+        <div class="meta-row">
+          <span>✓ 95 passing tests</span>
+          <span>✓ 26 format specs · 77 extensions</span>
+          <span>✓ No external runtime required</span>
+        </div>
+
+        <figure class="shot">
+          <div class="shot-inner">
+            <img src="assets/prismview-screenshot.png" alt="PrismView showing a landscape image with the info and EXIF panel and filmstrip thumbnail browser">
+          </div>
+          <figcaption>Canvas-first dark interface with inspector sidebar and cached filmstrip thumbnails.</figcaption>
+        </figure>
+      </section>
+
+      <section id="features">
+        <div class="section-head">
+          <div class="kicker">Features</div>
+          <h2>Built for real image workflows</h2>
+          <p>Everything is designed around a responsive, image-first canvas — from browsing a folder of RAW files to exporting a resized PNG.</p>
+        </div>
+        <div class="grid">
+          <article class="card">
+            <div class="icon">⚡</div>
+            <h3>Async &amp; cached</h3>
+            <p>Decoding and thumbnails run off the UI thread with LRU memory caches and a persistent XDG disk thumbnail cache.</p>
+          </article>
+          <article class="card">
+            <div class="icon">🎨</div>
+            <h3>Color &amp; EXIF correct</h3>
+            <p>EXIF orientations 1–8, embedded ICC profiles converted to sRGB, DPI extraction, EXIF tag table, and explicit warnings.</p>
+          </article>
+          <article class="card">
+            <div class="icon">🗂️</div>
+            <h3>Browse folders</h3>
+            <p>Natural/size/date/format sorting, live search, lazy filmstrip, favorites, recent files, slideshow, and fullscreen mode.</p>
+          </article>
+          <article class="card">
+            <div class="icon">✂️</div>
+            <h3>Edit &amp; export</h3>
+            <p>Crop, resize, rotate, flip, brightness/contrast/saturation with a scaled live preview and lazy full-resolution result.</p>
+          </article>
+          <article class="card">
+            <div class="icon">🖼️</div>
+            <h3>Compare &amp; batch</h3>
+            <p>Side-by-side comparison with synchronized zoom/pan, plus background batch convert and resize with progress.</p>
+          </article>
+          <article class="card">
+            <div class="icon">🐧</div>
+            <h3>Native Linux integration</h3>
+            <p>Desktop entry, MIME registration, SVG + PNG icons, AppStream metadata, self-contained .deb, and portable AppImage.</p>
+          </article>
+        </div>
+      </section>
+
+      <section id="formats">
+        <div class="section-head">
+          <div class="kicker">Format support</div>
+          <h2>Broad real-format coverage</h2>
+          <p>Modular decoder backends report a support tier for every image. Limitations are surfaced as warnings — never silent corruption.</p>
+        </div>
+        <div class="format-groups">
+          <article class="format-card">
+            <h3>Standard raster <span class="pill full">FULL</span></h3>
+            <div>
+              <span class="pill">JPEG</span><span class="pill">PNG</span><span class="pill">APNG</span><span class="pill">WebP</span><span class="pill">GIF</span><span class="pill">BMP</span><span class="pill">TIFF</span><span class="pill">ICO</span><span class="pill">ICNS</span><span class="pill">TGA</span><span class="pill">DDS</span><span class="pill">JP2</span><span class="pill">PNM</span><span class="pill">QOI</span><span class="pill">PCX</span><span class="pill">SGI</span><span class="pill">XBM</span><span class="pill">XPM</span>
+            </div>
+          </article>
+          <article class="format-card">
+            <h3>Vector <span class="pill full">FULL</span></h3>
+            <div><span class="pill">SVG</span><span class="pill">SVGZ</span></div>
+            <p style="margin: 8px 0 0; color: var(--muted); font-size: 0.86rem;">Rasterized to a 2048 px long side for full view and 512 px for thumbnails.</p>
+          </article>
+          <article class="format-card">
+            <h3>Next-gen <span class="pill full">FULL</span></h3>
+            <div><span class="pill">AVIF</span><span class="pill">HEIC / HEIF</span><span class="pill">JPEG XL</span></div>
+            <p style="margin: 8px 0 0; color: var(--muted); font-size: 0.86rem;">Powered by libheif and libjxl, with orientation and animation durations preserved.</p>
+          </article>
+          <article class="format-card">
+            <h3>Camera RAW <span class="pill full">FULL</span></h3>
+            <div><span class="pill">CR2</span><span class="pill">CR3</span><span class="pill">NEF</span><span class="pill">ARW</span><span class="pill">DNG</span><span class="pill">RAF</span><span class="pill">ORF</span><span class="pill">RW2</span><span class="pill">PEF</span><span class="pill">KDC</span><span class="pill">+ 13 more</span></div>
+            <p style="margin: 8px 0 0; color: var(--muted); font-size: 0.86rem;">LibRaw sensor decode; explicit PARTIAL warning when only the embedded preview is available.</p>
+          </article>
+          <article class="format-card">
+            <h3>HDR <span class="pill full">FULL</span></h3>
+            <div><span class="pill">OpenEXR</span><span class="pill">Radiance HDR</span></div>
+            <p style="margin: 8px 0 0; color: var(--muted); font-size: 0.86rem;">Tonemapped to 8-bit sRGB with a clear warning; native RGBE decoder for .hdr/.rgbe/.pic.</p>
+          </article>
+          <article class="format-card">
+            <h3>Layered <span class="pill full">FULL</span> <span class="pill partial">PARTIAL</span></h3>
+            <div><span class="pill">PSD / PSB</span><span class="pill">XCF</span></div>
+            <p style="margin: 8px 0 0; color: var(--muted); font-size: 0.86rem;">PSD shows the flattened composite. Native XCF parser supports 8-bit RGB/Gray/Indexed tiles with Normal compositing and documented limits.</p>
+          </article>
+        </div>
+      </section>
+
+      <section id="install">
+        <div class="section-head">
+          <div class="kicker">Install</div>
+          <h2>Download and run in seconds</h2>
+          <p>Both packages bundle their own trimmed Python/Qt runtime — no virtualenv or system pip installs needed.</p>
+        </div>
+        <div class="install-grid">
+          <article class="install-card">
+            <h3>Debian / Ubuntu / Zorin</h3>
+            <p>Installs <code>/opt/prismview</code>, a <code>prismview</code> launcher, desktop entry, MIME types, icons, and AppStream metadata.</p>
+            <pre><code>curl -L -O https://github.com/btwitzlavishorg/prismview/releases/download/v1.0.0/prismview_1.0.0_amd64.deb
+sudo apt install ./prismview_1.0.0_amd64.deb</code></pre>
+            <a class="btn btn-ghost" href="https://github.com/btwitzlavishorg/prismview/releases/download/v1.0.0/prismview_1.0.0_amd64.deb">Download .deb · 58 MB</a>
+          </article>
+          <article class="install-card">
+            <h3>AppImage</h3>
+            <p>Portable single-file executable. If FUSE is unavailable, run with <code>APPIMAGE_EXTRACT_AND_RUN=1</code>.</p>
+            <pre><code>curl -L -O https://github.com/btwitzlavishorg/prismview/releases/download/v1.0.0/PrismView-x86_64.AppImage
+chmod +x PrismView-x86_64.AppImage
+./PrismView-x86_64.AppImage</code></pre>
+            <a class="btn btn-ghost" href="https://github.com/btwitzlavishorg/prismview/releases/download/v1.0.0/PrismView-x86_64.AppImage">Download AppImage · 71 MB</a>
+          </article>
+          <article class="install-card">
+            <h3>From source</h3>
+            <p>Python 3.10 with the dev extras. Run tests and rebuild packages locally.</p>
+            <pre><code>git clone https://github.com/btwitzlavishorg/prismview.git
+cd prismview
+python3.10 -m venv .venv
+.venv/bin/pip install -e '.[dev]'
+./bin/prismview</code></pre>
+            <a class="btn btn-ghost" href="https://github.com/btwitzlavishorg/prismview#development">Build instructions</a>
+          </article>
+        </div>
+      </section>
+
+      <section id="docs">
+        <div class="section-head">
+          <div class="kicker">Documentation</div>
+          <h2>Technical details, evidence, and status</h2>
+          <p>Every supported format and feature is tracked against tests and real-file verification.</p>
+        </div>
+        <div class="links-grid">
+          <a class="link-card" href="https://github.com/btwitzlavishorg/prismview/blob/main/README.md">
+            <h3>README <span class="arrow">→</span></h3>
+            <p>Overview, shortcuts, installation, CLI usage, and development setup.</p>
+          </a>
+          <a class="link-card" href="https://github.com/btwitzlavishorg/prismview/blob/main/docs/FORMAT_COMPATIBILITY.md">
+            <h3>Format compatibility <span class="arrow">→</span></h3>
+            <p>Per-format backend, support tier, real-file evidence, limitations, and export formats.</p>
+          </a>
+          <a class="link-card" href="https://github.com/btwitzlavishorg/prismview/blob/main/docs/ARCHITECTURE.md">
+            <h3>Architecture <span class="arrow">→</span></h3>
+            <p>Reverse-engineering notes, module map, decode pipeline, caches/threading, and packaging layout.</p>
+          </a>
+          <a class="link-card" href="https://github.com/btwitzlavishorg/prismview/blob/main/docs/FEATURE_MATRIX.md">
+            <h3>Feature matrix <span class="arrow">→</span></h3>
+            <p>Implemented and tested features alongside partial, unverified, and optional items.</p>
+          </a>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <footer>
+    <div class="wrap footer-inner">
+      <div>© 2026 Lavish Salgiya · PrismView is released under the <a href="https://github.com/btwitzlavishorg/prismview/blob/main/LICENSE">MIT License</a>.</div>
+      <div>
+        <a href="https://github.com/btwitzlavishorg/prismview">GitHub</a> ·
+        <a href="https://github.com/btwitzlavishorg/prismview/releases/tag/v1.0.0">v1.0.0 Release</a>
+      </div>
+    </div>
+  </footer>
+</body>
+</html>

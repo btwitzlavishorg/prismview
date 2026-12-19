@@ -1,0 +1,24 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+SCRIPT_DIR="$(cd "$(dirname "$(readlink -f "${BASH_SOURCE[0]}")")" && pwd)"
+ROOT_DIR="$(dirname "$SCRIPT_DIR")"
+
+# Packaged / relocatable runtime layout (see packaging/build-runtime.sh).
+if [ -d "$ROOT_DIR/app/prismview" ] && [ -x "$ROOT_DIR/python/bin/python3.10" ]; then
+  export PYTHONHOME="$ROOT_DIR/python"
+  export PYTHONPATH="$ROOT_DIR/app:$ROOT_DIR/site-packages"
+  export LD_LIBRARY_PATH="$ROOT_DIR/lib:$ROOT_DIR/python/lib${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}"
+  export QT_PLUGIN_PATH="$ROOT_DIR/site-packages/PySide6/Qt/plugins"
+  export QT_QPA_PLATFORM_PLUGIN_PATH="$ROOT_DIR/site-packages/PySide6/Qt/plugins/platforms"
+  exec "$ROOT_DIR/python/bin/python3.10" -m prismview.app "$@"
+fi
+
+# Development tree layout.
+if [ -x "$ROOT_DIR/.venv/bin/python" ]; then
+  export PYTHONPATH="$ROOT_DIR/src${PYTHONPATH:+:$PYTHONPATH}"
+  exec "$ROOT_DIR/.venv/bin/python" -m prismview.app "$@"
+fi
+
+echo "PrismView runtime is incomplete: neither a bundled runtime nor a development virtualenv was found." >&2
+exit 1

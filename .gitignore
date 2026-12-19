@@ -1,0 +1,16 @@
+# Local development environment and caches
+.venv/
+.pytest_cache/
+__pycache__/
+*.py[cod]
+*.egg-info/
+.coverage
+htmlcov/
+
+# Build outputs and generated packages (shipped via GitHub Releases)
+build/
+dist/
+
+# Editor / OS noise
+.DS_Store
+*.swp

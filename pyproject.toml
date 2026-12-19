@@ -1,0 +1,40 @@
+[build-system]
+requires = ["setuptools>=61.0"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "prismview"
+version = "1.0.0"
+description = "Universal, high-performance Linux image viewer"
+readme = "README.md"
+requires-python = ">=3.10"
+license = {text = "MIT"}
+dependencies = [
+    "PySide6>=6.6.0",
+    "Pillow>=10.0.0",
+    "pillow-heif>=0.16.0",
+    "pillow-jxl-plugin>=1.3.0",
+    "rawpy>=0.21.0",
+    "psd-tools>=1.9.30",
+    "numpy>=1.26.0",
+    "ExifRead>=3.0.0",
+    "OpenEXR>=3.2.0",
+]
+
+[project.optional-dependencies]
+dev = [
+    "pytest>=8.0.0",
+    "pytest-qt>=4.4.0",
+    "imagecodecs>=2024.1.1",
+    "imageio>=2.34.0",
+]
+
+[project.scripts]
+prismview = "prismview.app:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+pythonpath = ["src"]
+testpaths = ["tests"]

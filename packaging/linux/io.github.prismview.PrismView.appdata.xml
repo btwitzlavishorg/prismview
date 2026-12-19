@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<component type="desktop-application">
+  <id>io.github.prismview.PrismView</id>
+  <metadata_license>CC0-1.0</metadata_license>
+  <project_license>MIT</project_license>
+  <name>PrismView</name>
+  <summary>Universal high-performance Linux image viewer</summary>
+  <description>
+    <p>
+      PrismView is a modern, canvas-first Linux image viewer with broad format
+      support, asynchronous decoding, cached filmstrip thumbnails, EXIF and ICC
+      color handling, editing, side-by-side comparison, and batch conversion.
+    </p>
+    <p>Supported formats include:</p>
+    <ul>
+      <li>JPEG, PNG/APNG, WebP, GIF, BMP, TIFF, ICO, ICNS, TGA, DDS, JP2, PNM, QOI, PCX, SGI, XBM and XPM.</li>
+      <li>SVG/SVGZ, AVIF, HEIC/HEIF, JPEG XL, OpenEXR, Radiance HDR, and camera RAW via LibRaw.</li>
+      <li>PSD/PSB composites and GIMP XCF (partial, with documented limitations).</li>
+    </ul>
+  </description>
+  <launchable type="desktop-id">io.github.prismview.PrismView.desktop</launchable>
+  <categories>
+    <category>Graphics</category>
+    <category>2DGraphics</category>
+    <category>RasterGraphics</category>
+    <category>Viewer</category>
+    <category>Photography</category>
+  </categories>
+  <keywords>
+    <keyword>image</keyword>
+    <keyword>viewer</keyword>
+    <keyword>photo</keyword>
+    <keyword>RAW</keyword>
+    <keyword>EXIF</keyword>
+    <keyword>slideshow</keyword>
+    <keyword>SVG</keyword>
+    <keyword>AVIF</keyword>
+    <keyword>HEIC</keyword>
+    <keyword>JXL</keyword>
+  </keywords>
+  <releases>
+    <release version="1.0.0" date="2026-12-19"/>
+  </releases>
+  <content_rating type="oars-1.1"/>
+</component>

@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<mime-info xmlns="http://www.freedesktop.org/standards/shared-mime-info">
+  <mime-type type="image/apng">
+    <comment>Animated Portable Network Graphics image</comment>
+    <glob pattern="*.apng"/>
+    <sub-class-of type="image/png"/>
+  </mime-type>
+  <mime-type type="image/heic">
+    <comment>HEIC image</comment>
+    <glob pattern="*.heic"/>
+    <sub-class-of type="image/heif"/>
+  </mime-type>
+  <mime-type type="image/jxl">
+    <comment>JPEG XL image</comment>
+    <glob pattern="*.jxl"/>
+  </mime-type>
+  <mime-type type="image/vnd.radiance">
+    <comment>Radiance HDR image</comment>
+    <glob pattern="*.hdr"/>
+    <glob pattern="*.rgbe"/>
+    <glob pattern="*.pic"/>
+  </mime-type>
+  <mime-type type="image/x-canon-cr3">
+    <comment>Canon CR3 raw image</comment>
+    <glob pattern="*.cr3"/>
+    <sub-class-of type="image/x-dcraw"/>
+  </mime-type>
+  <mime-type type="image/x-pentax-pef">
+    <comment>Pentax PEF raw image</comment>
+    <glob pattern="*.pef"/>
+    <sub-class-of type="image/x-dcraw"/>
+  </mime-type>
+</mime-info>

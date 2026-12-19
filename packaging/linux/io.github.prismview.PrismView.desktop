@@ -1,0 +1,14 @@
+[Desktop Entry]
+Version=1.0
+Name=PrismView
+GenericName=Image Viewer
+Comment=Universal high-performance Linux image viewer
+Exec=prismview %U
+Icon=prismview
+Terminal=false
+Type=Application
+StartupNotify=true
+StartupWMClass=PrismView
+Categories=Graphics;2DGraphics;RasterGraphics;Viewer;Photography;
+Keywords=Image;Viewer;Photo;RAW;EXIF;Slideshow;SVG;AVIF;HEIC;JXL;
+MimeType=image/jpeg;image/jpg;image/pjpeg;image/png;image/apng;image/webp;image/gif;image/bmp;image/x-bmp;image/tiff;image/svg+xml;image/svg+xml-compressed;image/x-icon;image/vnd.microsoft.icon;image/x-icns;image/avif;image/heif;image/heic;image/jxl;image/x-tga;image/x-dds;image/x-exr;image/vnd.radiance;image/x-dcraw;image/x-adobe-dng;image/x-canon-cr2;image/x-canon-cr3;image/x-nikon-nef;image/x-sony-arw;image/x-fuji-raf;image/x-olympus-orf;image/x-panasonic-rw2;image/x-pentax-pef;image/vnd.adobe.photoshop;image/jp2;image/x-portable-anymap;image/x-portable-bitmap;image/x-portable-graymap;image/x-portable-pixmap;image/x-xcf;
